@@ -77,6 +77,9 @@ button.big{font-size:1.05rem;padding:12px 18px}
 .pwrow{display:flex;gap:6px}
 .pwrow input{flex:1;min-width:0}
 .hidden{display:none!important}
+.ro #btnAdd,.ro #btnSettings,.ro #ykBanner,.ro #saveBar,.ro [data-act=edit],.ro .favbtn:not(.on),.mob .pc-only,html:not(.mob) .mob-only{display:none!important}
+.ro .favbtn{pointer-events:none}
+.roHint{font-size:.92rem}
 .msg{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:.95rem}
 .msg.err{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
 .msg.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
@@ -122,7 +125,8 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
   <!-- App installieren (erscheint nur, wenn der Browser es anbietet) -->
   <div id="installBox" class="card hidden">
     <h2>📥 Als App installieren</h2>
-    <p class="muted">Ein Klick: Danach haben Sie «Passwort-Tresor» als Symbol auf dem Desktop und im Startmenü. Keine Administratorrechte nötig.</p>
+    <p class="muted pc-only">Ein Klick: Danach haben Sie «Passwort-Tresor» als Symbol auf dem Desktop und im Startmenü. Keine Administratorrechte nötig.</p>
+    <p class="muted mob-only">Ein Tipp: Danach haben Sie «Tresor» als Symbol auf dem Startbildschirm, wie eine normale App.</p>
     <button class="primary big installBtn" style="width:100%">📥 Als App installieren</button>
   </div>
 
@@ -137,6 +141,18 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
     </ol>
   </div>
 
+  <!-- Handy: noch keine Datei geladen -->
+  <div id="phoneBox" class="card hidden">
+    <h2>📱 Tresor auf dem Handy öffnen</h2>
+    <ol class="steps">
+      <li>Unten auf <strong>«Tresor-Datei wählen»</strong> tippen.</li>
+      <li>Es öffnet sich ein Auswahl-Fenster. Oben links auf <strong>☰</strong> (drei Striche) tippen und <strong>«OneDrive»</strong> wählen.</li>
+      <li>Zum Tresor-Ordner gehen und <strong>«Passwort-Tresor.json»</strong> antippen.</li>
+      <li>Mit YubiKey oder Hauptpasswort entsperren.</li>
+    </ol>
+    <p class="muted roHint">Die App merkt sich die Datei. Beim nächsten Mal müssen Sie nur noch entsperren, auch ohne Internet.</p>
+  </div>
+
   <!-- Heute schon entsperrt -->
   <div id="sessBox" class="card hidden">
     <h2>Tresor ist heute schon entsperrt</h2>
@@ -148,10 +164,11 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
   <!-- Entsperren (bekannte Datei) -->
   <div id="lastBox" class="card hidden">
     <h2>Tresor entsperren</h2>
-    <p class="muted">Datei: <strong class="lastName"></strong></p>
+    <p class="muted">Datei: <strong class="lastName"></strong><span class="copyDate"></span></p>
     <div class="yk-only">
       <button id="btnYkLast" class="primary big" style="width:100%">🔑 Mit YubiKey entsperren</button>
-      <p class="muted" style="font-size:.9rem;margin:6px 0 0">YubiKey einstecken, auf den Knopf klicken und dann den YubiKey berühren, sobald er blinkt.</p>
+      <p class="muted pc-only" style="font-size:.9rem;margin:6px 0 0">YubiKey einstecken, auf den Knopf klicken und dann den YubiKey berühren, sobald er blinkt.</p>
+      <p class="muted mob-only" style="font-size:.9rem;margin:6px 0 0">Auf den Knopf tippen und den YubiKey hinten ans Handy halten, bis es piepst oder vibriert (oder einstecken und berühren).</p>
       <div class="or pwOr">oder mit Hauptpasswort</div>
       <button type="button" class="linkbtn pwToggle hidden" data-form="fUnlockLast">Stattdessen Hauptpasswort eingeben</button>
     </div>
@@ -167,9 +184,10 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
     <h2 id="pickTitle">Tresor-Datei auswählen</h2>
     <div class="row stretch">
       <button id="btnOpen">Anderen Tresor öffnen</button>
-      <button id="btnNew">Neuen Tresor anlegen</button>
+      <button id="btnNew" class="pc-only">Neuen Tresor anlegen</button>
     </div>
     <input id="fileInput" type="file" accept=".json,application/json,text/plain" class="hidden">
+    <div id="errOpen" class="msg err hidden"></div>
     <p id="modeHint" class="muted" style="margin-top:12px;font-size:.92rem"></p>
   </div>
 </section>
@@ -202,7 +220,8 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
     <p class="muted">Datei: <strong id="unlockName"></strong></p>
     <div class="yk-only">
       <button id="btnYkUnlock" class="primary big" style="width:100%">🔑 Mit YubiKey entsperren</button>
-      <p class="muted" style="font-size:.9rem;margin:6px 0 0">YubiKey einstecken, auf den Knopf klicken und dann den YubiKey berühren, sobald er blinkt.</p>
+      <p class="muted pc-only" style="font-size:.9rem;margin:6px 0 0">YubiKey einstecken, auf den Knopf klicken und dann den YubiKey berühren, sobald er blinkt.</p>
+      <p class="muted mob-only" style="font-size:.9rem;margin:6px 0 0">Auf den Knopf tippen und den YubiKey hinten ans Handy halten, bis es piepst oder vibriert (oder einstecken und berühren).</p>
       <div class="or pwOr">oder mit Hauptpasswort</div>
       <button type="button" class="linkbtn pwToggle hidden" data-form="fUnlock">Stattdessen Hauptpasswort eingeben</button>
     </div>
@@ -233,6 +252,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
     <div style="margin-bottom:8px">Noch kein YubiKey eingerichtet. Mit YubiKey müssen Sie kein Passwort mehr eintippen.</div>
     <button id="btnYkBanner" class="primary small">YubiKey einrichten</button>
   </div>
+  <div id="roBar" class="msg info roHint hidden">📱 Handy: Passwörter ansehen und kopieren. Neue Passwörter und Änderungen bitte am PC erfassen.<span class="copyDate"></span></div>
   <div id="saveBar" class="msg warn hidden">
     <div style="margin-bottom:8px">Änderungen sind noch nicht auf OneDrive gespeichert.</div>
     <button id="btnSaveManual" class="primary small">Datei jetzt speichern</button>
@@ -245,7 +265,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
   <div id="list"></div>
 </section>
 
-<footer id="foot">Alles wird nur auf Ihrem Gerät ver- und entschlüsselt (AES-256). Nichts wird an Dritte gesendet.<br>Der Tresor bleibt bis Mitternacht offen, ausser Sie sperren ihn oder sperren den PC.</footer>
+<footer id="foot">Alles wird nur auf Ihrem Gerät ver- und entschlüsselt (AES-256). Nichts wird an Dritte gesendet.<br>Der Tresor bleibt bis Mitternacht offen, ausser Sie sperren ihn<span class="pc-only"> oder sperren den PC</span>.</footer>
 </div>
 
 <!-- ===== Eintrag bearbeiten ===== -->
@@ -351,9 +371,12 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
 
 <script>
 "use strict";
-const VERSION = '2.8 (26.11.2026)';
+const VERSION = '2.9 (10.12.2026)';
 const $ = id => document.getElementById(id);
-const FS = 'showOpenFilePicker' in window && 'showSaveFilePicker' in window;
+const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
+/* Auf dem Handy: Datei nur lesen (OneDrive legt dort keinen normalen Ordner an), Kopie wird im Browser gemerkt */
+const FS = !MOBILE && 'showOpenFilePicker' in window && 'showSaveFilePicker' in window;
+if (MOBILE){ document.documentElement.classList.add('mob'); }
 const YK = (location.protocol === 'https:' || location.hostname === 'localhost') && !!window.PublicKeyCredential;
 const ITER = 600000;
 const FILE_TYPES = [{description:'Passwort-Tresor', accept:{'application/json':['.json']}}];
@@ -465,7 +488,7 @@ async function ykGet(keys){
   const k = keys.find(x => x.credId === id);
   const out = cred.getClientExtensionResults().prf?.results?.first;
   if (!k) throw new Error('Dieser YubiKey ist für diesen Tresor nicht eingerichtet.');
-  if (!out) throw new Error('Der Browser hat den Schlüssel vom YubiKey nicht geliefert. Bitte aktuelle Version von Edge oder Chrome verwenden.');
+  if (!out) throw new Error(MOBILE ? 'Auf diesem Handy liefert der YubiKey den Schlüssel leider nicht. Bitte mit dem Hauptpasswort entsperren.' : 'Der Browser hat den Schlüssel vom YubiKey nicht geliefert. Bitte aktuelle Version von Edge oder Chrome verwenden.');
   return { k, out };
 }
 async function unlockWithYk(v){
@@ -507,7 +530,7 @@ async function kvDel(k){ try { const db = await idb(); await new Promise(r => { 
 async function kvGet(k){ try { const db = await idb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } }
 
 /* Tages-Entsperrung: nicht auslesbarer Schlüssel, gültig bis Mitternacht */
-async function saveSession(){ if (S.handle) await kvSet('session', { dek: S.dek, expires: nextMidnight(), fileName: S.fileName }); }
+async function saveSession(){ if (S.handle || MOBILE) await kvSet('session', { dek: S.dek, expires: nextMidnight(), fileName: S.fileName }); }
 async function getSession(){ const s = await kvGet('session'); if (!s) return null; if (s.expires < Date.now()){ await kvDel('session'); return null; } return s; }
 
 async function ensurePermission(h){
@@ -554,13 +577,17 @@ async function initStart(){
   resetState(); show('scrStart'); setTimeout(showInstall);
   document.querySelectorAll('.yk-only').forEach(e => e.classList.toggle('hidden', !YK));
   document.querySelectorAll('.no-yk').forEach(e => e.classList.toggle('hidden', YK));
-  $('modeHint').textContent = FS
+  $('modeHint').textContent = MOBILE
+    ? 'Auf dem Handy können Sie Passwörter ansehen und kopieren. Neue Passwörter und Änderungen bitte am PC erfassen.'
+    : FS
     ? 'Tipp: Speichern Sie die Tresor-Datei in Ihrem OneDrive-Ordner. Jede Änderung wird sofort dort gespeichert und von OneDrive automatisch hochgeladen.'
     : 'Hinweis: Dieser Browser kann nicht direkt in Dateien speichern. Bitte Microsoft Edge oder Google Chrome verwenden.';
   ['sessBox','lastBox'].forEach(id => $(id).classList.add('hidden'));
   err('errSess'); err('errLast'); $('pickTitle').textContent = 'Tresor-Datei auswählen'; $('btnOpen').textContent = 'Bestehenden Tresor öffnen';
   $('appBox').classList.toggle('hidden', location.protocol !== 'file:');
   $('btnOpen').classList.add('primary'); $('firstBox').classList.add('hidden');
+  $('phoneBox').classList.add('hidden'); err('errOpen');
+  if (MOBILE) return initPhone();
   if (!FS) return;
   const h = await kvGet('lastHandle');
   if (!h){ if (YK) $('firstBox').classList.remove('hidden'); return; }
@@ -580,11 +607,29 @@ async function initStart(){
   pwCollapse('fUnlockLast', YK && lastHadYk());
   if (!YK) setTimeout(()=>$('pwLast').focus(), 50);
 }
+/* Handy: gemerkte Kopie der Tresor-Datei verwenden */
+function fmtDate(iso){ try { return new Date(iso).toLocaleString('de-CH', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); } catch { return ''; } }
+function showCopyDate(c){ const t = c ? ' (Stand ' + fmtDate(c.saved || c.loaded) + ')' : ''; document.querySelectorAll('.copyDate').forEach(e => e.textContent = t); }
+async function initPhone(){
+  $('fileInput').removeAttribute('accept'); // OneDrive meldet .json oft nicht als JSON: sonst wäre die Datei grau
+  $('btnOpen').textContent = 'Tresor-Datei wählen';
+  const c = await kvGet('copy');
+  showCopyDate(c);
+  if (!c){ $('phoneBox').classList.remove('hidden'); return; }
+  S.fileName = c.name; S.fileText = c.text;
+  document.querySelectorAll('.lastName').forEach(e => e.textContent = c.name);
+  $('btnOpen').classList.remove('primary'); $('pickTitle').textContent = 'Neuere Version';
+  $('btnOpen').textContent = 'Neue Version aus OneDrive laden';
+  const sess = await getSession();
+  if (sess && sess.fileName === c.name){ $('sessBox').classList.remove('hidden'); return; }
+  $('lastBox').classList.remove('hidden');
+  pwCollapse('fUnlockLast', YK && lastHadYk());
+}
 async function openSession(sess){
   folderRetry = () => openSession(sess);
   try {
     const btn = $('btnSess'), old = btn.textContent; btn.disabled = true;
-    try { await readHandle('errSess', t => { btn.textContent = t; }); } finally { btn.disabled = false; btn.textContent = old; }
+    try { if (S.handle) await readHandle('errSess', t => { btn.textContent = t; }); } finally { btn.disabled = false; btn.textContent = old; }
     const v = parseVault(S.fileText);
     Object.assign(S, await decryptPayload(sess.dek, v)); normalizeGroups(); S.vault = v; S.dek = sess.dek; S.dekRaw = null;
     enterMain(); setStatus('ok', '✓ Verbunden mit «' + S.fileName + '»');
@@ -641,7 +686,13 @@ $('btnOpen').onclick = async () => {
 };
 $('fileInput').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  resetState(); S.fileName = f.name; S.fileText = await f.text(); gotoUnlock();
+  err('errOpen');
+  let text, v;
+  try { text = await f.text(); v = parseVault(text); }
+  catch(x){ err('errOpen', 'Diese Datei ist keine Tresor-Datei. Bitte «Passwort-Tresor.json» wählen (nicht die Datei «Passwort-Tresor.html»).'); return; }
+  resetState(); S.fileName = f.name; S.fileText = text;
+  if (MOBILE){ await kvSet('copy', { name: f.name, text, saved: v.saved || '', loaded: new Date().toISOString() }); showCopyDate(await kvGet('copy')); }
+  gotoUnlock();
 };
 /* Ist ein YubiKey hinterlegt, wird das Passwortfeld eingeklappt (Notfall-Weg) */
 function pwCollapse(formId, collapse){
@@ -653,7 +704,7 @@ function rememberYk(has){ try { localStorage.setItem('tresor-hatyk', has ? '1' :
 function lastHadYk(){ try { return localStorage.getItem('tresor-hatyk') === '1'; } catch { return false; } }
 
 async function gotoUnlock(){
-  $('unlockName').textContent = S.fileName; err('errUnlock'); $('fUnlock').reset();
+  $('unlockName').textContent = S.fileName + ($('lastBox').querySelector('.copyDate').textContent || ''); err('errUnlock'); $('fUnlock').reset();
   $('appHint').classList.add('hidden'); pwCollapse('fUnlock', false);
   show('scrUnlock');
   // Datei schon jetzt lesen, um zu sehen, ob ein YubiKey eingerichtet ist
@@ -750,7 +801,7 @@ async function doUnlock(method, errId, btn, busyText){
     if (my !== attempt) return;
     S.dekRaw = r.raw; S.dek = await importDek(r.raw); S.entries = r.entries; S.groups = r.groups || []; normalizeGroups(); rememberYk(YK && ykKeys(S.vault).length > 0);
     enterMain(); setStatus('ok', S.handle ? '✓ Verbunden mit «' + S.fileName + '»' : 'Geöffnet: «' + S.fileName + '»');
-    if (r.migrated){ await save(); toast('Tresor auf die neue Version umgestellt'); }
+    if (r.migrated && !MOBILE){ await save(); toast('Tresor auf die neue Version umgestellt'); }
     await saveSession();
   } catch(x){
     if (my !== attempt) return;
@@ -765,7 +816,7 @@ $('fUnlockLast').onsubmit = e => { e.preventDefault(); const pw = $('pwLast').va
 $('btnYkLast').onclick = e => doUnlock(unlockWithYk, 'errLast', e.currentTarget, 'YubiKey jetzt berühren …');
 $('btnYkUnlock').onclick = e => doUnlock(unlockWithYk, 'errUnlock', e.currentTarget, 'YubiKey jetzt berühren …');
 
-function enterMain(){ pwFails = 0; show('scrMain'); $('search').value=''; $('saveBar').classList.add('hidden'); updateYkBanner(); render(); }
+function enterMain(){ pwFails = 0; show('scrMain'); document.body.classList.toggle('ro', MOBILE); $('roBar').classList.toggle('hidden', !MOBILE); $('search').value=''; $('saveBar').classList.add('hidden'); updateYkBanner(); render(); }
 function updateYkBanner(){ $('ykBanner').classList.toggle('hidden', !(YK && S.vault && !ykKeys(S.vault).length)); }
 
 /* ---------- Sperren ---------- */
@@ -885,7 +936,7 @@ function render(){
   const q = $('search').value.trim().toLowerCase();
   const f = $('gFilter').value;
   const L = $('list');
-  if (!S.entries.length && !S.groups.length){ L.innerHTML = '<div class="card empty">Noch keine Passwörter gespeichert.<br>Klicken Sie auf <strong>«+ Neues Passwort»</strong>.</div>'; return; }
+  if (!S.entries.length && !S.groups.length){ L.innerHTML = '<div class="card empty">Noch keine Passwörter gespeichert.<br>' + (MOBILE ? 'Bitte am PC erfassen.' : 'Klicken Sie auf <strong>«+ Neues Passwort»</strong>.') + '</div>'; return; }
   let pool = S.entries;
   if (f === 'fav') pool = pool.filter(x => x.fav);
   else if (f === 'none') pool = pool.filter(x => !x.group);
@@ -927,6 +978,7 @@ $('list').onclick = async e => {
   else if (act === 'cu') copy(x.user || '', 'Benutzername');
   else if (act === 'show'){ const p = card.querySelector('[data-pw]'); const on = b.dataset.on !== '1';
     p.textContent = on ? (x.pw || '(leer)') : '••••••••'; b.dataset.on = on ? '1' : ''; b.textContent = on ? '🙈 Verbergen' : '👁 Anzeigen'; }
+  else if (MOBILE) return;
   else if (act === 'edit') openDlg(x);
   else if (act === 'fav'){ x.fav = !x.fav; if (!x.fav) delete x.fav; render(); await save(); toast(x.fav ? 'Als Favorit markiert' : 'Favorit entfernt'); }
 };
@@ -964,7 +1016,7 @@ function createGroup(name, parentPath, icon=''){
   else S.groups.push({path, icon});
   return path;
 }
-$('btnAdd').onclick = () => openDlg(null);
+$('btnAdd').onclick = () => { if (!MOBILE) openDlg(null); };
 $('btnCancel').onclick = () => $('dlg').close();
 $('fEntry').onsubmit = async e => {
   e.preventDefault();

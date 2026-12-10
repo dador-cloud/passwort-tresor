@@ -1,5 +1,5 @@
 PASSWORT-TRESOR – ANLEITUNG
-Version 2.8  ·  Stand 26.11.2026, 11:53 Uhr
+Version 2.9  ·  Stand 10.12.2026, 23:16 Uhr
 ======================================================================
 
 
@@ -185,7 +185,61 @@ WICHTIG: Ohne Hauptpasswort UND ohne YubiKey kann niemand den
 
 
 
-10. WICHTIG ZUM SCHLUSS
+10. AUF DEM HANDY (ANDROID)
+----------------------------------------------------------------------
+
+Auf dem Handy können Sie Passwörter ANSEHEN und KOPIEREN.
+Neue Passwörter und Änderungen erfassen Sie weiterhin am PC.
+
+WICHTIG: Die Tresor-Datei NICHT in OneDrive oder unter
+         «Downloads» antippen. Das Handy weiss nicht, was es
+         damit tun soll. Die Datei immer über die App öffnen.
+
+
+Einmalig einrichten:
+
+1. Auf dem Handy die OneDrive-App installieren und anmelden
+   (falls noch nicht gemacht).
+
+2. In Chrome diese Adresse öffnen:
+   https://dador-cloud.github.io/passwort-tresor/
+
+3. Auf «Als App installieren» tippen.
+   Erscheint der Knopf nicht: oben rechts auf die drei Punkte
+   tippen → «Zum Startbildschirm hinzufügen» → «Installieren».
+
+4. Die App «Tresor» auf dem Startbildschirm öffnen.
+
+5. Auf «Tresor-Datei wählen» tippen.
+
+6. Im Auswahl-Fenster oben links auf die drei Striche tippen
+   und «OneDrive» wählen.
+
+7. Zum Tresor-Ordner gehen und «Passwort-Tresor.json» antippen.
+
+8. Auf «Mit YubiKey entsperren» tippen und den YubiKey 5C NFC
+   hinten ans Handy halten, bis es piepst oder vibriert.
+   Klappt das nicht: «Stattdessen Hauptpasswort eingeben».
+
+
+Danach:
+
+   Die App merkt sich die Datei. Beim nächsten Mal nur noch
+   entsperren, auch ohne Internet.
+
+   Haben Sie am PC etwas geändert: In der App auf «Sperren»
+   tippen, dann «Neue Version aus OneDrive laden» und wieder
+   «Passwort-Tresor.json» wählen.
+
+   Unter dem Dateinamen steht «Stand …». So sehen Sie, wie
+   aktuell die Kopie auf dem Handy ist.
+
+TIPP: Nicht die Datei «Passwort-Tresor.html» wählen.
+      Die ist nur für den PC gedacht.
+
+
+
+11. WICHTIG ZUM SCHLUSS
 ----------------------------------------------------------------------
 
    Den Ersatz-YubiKey zu Hause sicher aufbewahren,

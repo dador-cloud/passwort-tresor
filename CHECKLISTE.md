@@ -23,6 +23,9 @@
 - [ ] Omar testet 2.8 nach PC-Neustart
 - [x] ANLEITUNG übersichtlich und luftig gestaltet (26.11.2026) (Wunsch Omar, 25.11.2026, nicht dringend)
 - [ ] YubiKeys mit Omar am echten PC testen
+- [x] Version 2.9: Handy-Modus (Android): Datei über OneDrive wählen, wird gemerkt, nur ansehen/kopieren, YubiKey per NFC (10.12.2026)
+- [ ] Omar testet 2.9 auf dem Handy (Datei wählen, YubiKey per NFC)
+- [ ] Später evtl.: Handy auch speichern (direkte OneDrive-Verbindung, Microsoft-Anmeldung)
 
 ## Nächste Ideen (noch nicht beauftragt)
 - [ ] Alte Passwörter beim Ändern behalten
