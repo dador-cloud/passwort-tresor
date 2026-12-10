@@ -150,6 +150,14 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
       <li>Zum Tresor-Ordner gehen und <strong>«Passwort-Tresor.json»</strong> antippen.</li>
       <li>Mit YubiKey oder Hauptpasswort entsperren.</li>
     </ol>
+    <p class="roHint"><strong>Erscheint OneDrive nicht, oder ist die Datei grau?</strong> Dann so:</p>
+    <ol class="steps">
+      <li>Diese App zuerst installieren (oben «Als App installieren» bzw. in Chrome ⋮ → «Zum Startbildschirm hinzufügen»).</li>
+      <li>Die <strong>OneDrive-App</strong> öffnen und zum Tresor-Ordner gehen.</li>
+      <li>Bei «Passwort-Tresor.json» auf <strong>⋮</strong> (drei Punkte) tippen → <strong>«Teilen»</strong> → <strong>«Kopie senden»</strong>.</li>
+      <li>In der Liste <strong>«Tresor»</strong> wählen. Der Tresor öffnet sich und fragt nach YubiKey oder Hauptpasswort.</li>
+    </ol>
+    <p class="muted roHint">Eine heruntergeladene Datei geht gleich: in der App «Dateien» bzw. «Eigene Dateien» unter «Downloads» die Datei lange drücken → «Teilen» → «Tresor».</p>
     <p class="muted roHint">Die App merkt sich die Datei. Beim nächsten Mal müssen Sie nur noch entsperren, auch ohne Internet.</p>
   </div>
 
@@ -265,7 +273,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
   <div id="list"></div>
 </section>
 
-<footer id="foot">Alles wird nur auf Ihrem Gerät ver- und entschlüsselt (AES-256). Nichts wird an Dritte gesendet.<br>Der Tresor bleibt bis Mitternacht offen, ausser Sie sperren ihn<span class="pc-only"> oder sperren den PC</span>.</footer>
+<footer id="foot">Alles wird nur auf Ihrem Gerät ver- und entschlüsselt (AES-256). Nichts wird an Dritte gesendet.<br>Der Tresor bleibt bis Mitternacht offen, ausser Sie sperren ihn<span class="pc-only"> oder sperren den PC</span>.<br><span id="verFoot"></span></footer>
 </div>
 
 <!-- ===== Eintrag bearbeiten ===== -->
@@ -371,7 +379,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
 
 <script>
 "use strict";
-const VERSION = '2.9 (10.12.2026)';
+const VERSION = '2.10 (10.12.2026)';
 const $ = id => document.getElementById(id);
 const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
 /* Auf dem Handy: Datei nur lesen (OneDrive legt dort keinen normalen Ordner an), Kopie wird im Browser gemerkt */
@@ -686,14 +694,31 @@ $('btnOpen').onclick = async () => {
 };
 $('fileInput').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
+  let text = ''; try { text = await f.text(); } catch {}
+  loadPicked(f.name, text);
+};
+async function loadPicked(name, text){
   err('errOpen');
-  let text, v;
-  try { text = await f.text(); v = parseVault(text); }
-  catch(x){ err('errOpen', 'Diese Datei ist keine Tresor-Datei. Bitte «Passwort-Tresor.json» wählen (nicht die Datei «Passwort-Tresor.html»).'); return; }
+  let v;
+  try { v = parseVault(text); }
+  catch(x){ err('errOpen', 'Diese Datei ist keine Tresor-Datei. Bitte «Passwort-Tresor.json» wählen (nicht die Datei «Passwort-Tresor.html»).'); $('errOpen').scrollIntoView({block:'center'}); return; }
+  const f = { name };
   resetState(); S.fileName = f.name; S.fileText = text;
   if (MOBILE){ await kvSet('copy', { name: f.name, text, saved: v.saved || '', loaded: new Date().toISOString() }); showCopyDate(await kvGet('copy')); }
+  await kvDel('session');
   gotoUnlock();
-};
+}
+/* Geteilte Datei (Android «Teilen» → «Tresor») übernehmen */
+async function takeShared(){
+  if (!/[?&]geteilt=1/.test(location.search)) return false;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const c = await caches.open('tresor-geteilt'); const r = await c.match('./__geteilt'); if (!r) return false;
+    const name = decodeURIComponent(r.headers.get('x-name') || 'Passwort-Tresor.json'), text = await r.text();
+    await c.delete('./__geteilt');
+    await loadPicked(name, text); return true;
+  } catch { return false; }
+}
 /* Ist ein YubiKey hinterlegt, wird das Passwortfeld eingeklappt (Notfall-Weg) */
 function pwCollapse(formId, collapse){
   $(formId).classList.toggle('hidden', collapse);
@@ -1250,9 +1275,17 @@ document.addEventListener('click', async e => {
 });
 
 /* ---------- Offline-Betrieb (installierte App) ---------- */
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('verFoot').textContent = 'Version ' + VERSION;
+if ('serviceWorker' in navigator && location.protocol !== 'file:'){
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(()=>{}); });
+  }).catch(()=>{});
+  // Neue Version geladen: sofort verwenden, solange der Tresor nicht offen ist
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !S.dek && !/[?&]geteilt=1/.test(location.search)) location.reload(); });
+}
 
-initStart();
+initStart().then(takeShared);
 </script>
 </body>
 </html>

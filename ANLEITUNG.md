@@ -1,5 +1,5 @@
 PASSWORT-TRESOR – ANLEITUNG
-Version 2.9  ·  Stand 10.12.2026, 23:16 Uhr
+Version 2.10  ·  Stand 10.12.2026, 23:25 Uhr
 ======================================================================
 
 
@@ -222,6 +222,23 @@ Einmalig einrichten:
    Klappt das nicht: «Stattdessen Hauptpasswort eingeben».
 
 
+Erscheint OneDrive nicht, oder ist die Datei grau? Dann so:
+
+1. Die App wie oben in Schritt 2 und 3 installieren.
+
+2. Die OneDrive-App öffnen und zum Tresor-Ordner gehen.
+
+3. Bei «Passwort-Tresor.json» auf die drei Punkte tippen
+   → «Teilen» → «Kopie senden».
+
+4. In der Liste «Tresor» wählen.
+   Der Tresor öffnet sich und fragt nach YubiKey oder Passwort.
+
+TIPP: Eine heruntergeladene Datei geht gleich: In der App
+      «Dateien» bzw. «Eigene Dateien» unter «Downloads» die Datei
+      lange drücken → «Teilen» → «Tresor».
+
+
 Danach:
 
    Die App merkt sich die Datei. Beim nächsten Mal nur noch
@@ -229,7 +246,11 @@ Danach:
 
    Haben Sie am PC etwas geändert: In der App auf «Sperren»
    tippen, dann «Neue Version aus OneDrive laden» und wieder
-   «Passwort-Tresor.json» wählen.
+   «Passwort-Tresor.json» wählen (oder wieder aus der
+   OneDrive-App an «Tresor» teilen).
+
+   Ganz unten in der App steht die Versionsnummer.
+   Aktuell ist «Version 2.10».
 
    Unter dem Dateinamen steht «Stand …». So sehen Sie, wie
    aktuell die Kopie auf dem Handy ist.
