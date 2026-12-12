@@ -77,10 +77,12 @@ button.big{font-size:1.05rem;padding:12px 18px}
 .pwrow{display:flex;gap:6px}
 .pwrow input{flex:1;min-width:0}
 .hidden{display:none!important}
-.ro #btnAdd,.ro #btnSettings,.ro #ykBanner,.ro #saveBar,.ro [data-act=edit],.ro .favbtn:not(.on),.mob .pc-only,html:not(.mob) .mob-only{display:none!important}
+.ro #btnSettings,.ro #ykBanner,.ro #saveBar,.ro .entry:not(.pending) [data-act=edit],.ro .favbtn:not(.on),.mob .pc-only,html:not(.mob) .mob-only{display:none!important}
 .ro .favbtn{pointer-events:none}
 .roHint{font-size:.92rem}
 .loc{word-break:break-word}
+.entry.pending{border-style:dashed;border-color:var(--accent)}
+.pendTag{color:var(--accent);font-weight:600}
 .chItem{padding:6px 0;border-bottom:1px solid var(--line)}
 .msg{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:.95rem}
 .msg.err{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
@@ -264,7 +266,12 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
     <div style="margin-bottom:8px">Noch kein YubiKey eingerichtet. Mit YubiKey müssen Sie kein Passwort mehr eintippen.</div>
     <button id="btnYkBanner" class="primary small">YubiKey einrichten</button>
   </div>
-  <div id="roBar" class="msg info roHint hidden">📱 Handy: Passwörter ansehen und kopieren. Neue Passwörter und Änderungen bitte am PC erfassen.<span class="copyDate"></span><br><button type="button" id="btnBioOff" class="linkbtn hidden">👆 Fingerabdruck ausschalten</button></div>
+  <div id="roBar" class="msg info roHint hidden">📱 Handy: Passwörter ansehen und kopieren. Neue Passwörter können Sie hier erfassen und an den PC senden. Bestehende ändern bitte am PC.<span class="copyDate"></span><br><button type="button" id="btnBioOff" class="linkbtn hidden">👆 Fingerabdruck ausschalten</button></div>
+  <div id="pendBar" class="msg warn hidden">
+    <div id="pendText" style="margin-bottom:8px"></div>
+    <button id="btnSend" class="primary small">📤 An PC senden</button>
+  </div>
+  <div id="nachBar" class="msg info hidden"><div id="nachText"></div><div class="row" style="margin-top:8px"><button id="btnNachOk" class="small">OK</button></div></div>
   <div id="logBar" class="msg info hidden"><div id="logText"></div><button id="btnLogOk" class="small" style="margin-top:8px">OK</button></div>
   <div id="bioBar" class="msg info hidden">
     <div id="bioText" style="margin-bottom:8px"></div>
@@ -396,7 +403,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
 
 <script>
 "use strict";
-const VERSION = '2.11 (12.12.2026)';
+const VERSION = '2.12 (12.12.2026)';
 const $ = id => document.getElementById(id);
 const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
 /* Auf dem Handy: Datei nur lesen (OneDrive legt dort keinen normalen Ordner an), Kopie wird im Browser gemerkt */
@@ -676,7 +683,7 @@ async function initStart(){
   document.querySelectorAll('.yk-only').forEach(e => e.classList.toggle('hidden', !YK));
   document.querySelectorAll('.no-yk').forEach(e => e.classList.toggle('hidden', YK));
   $('modeHint').textContent = MOBILE
-    ? 'Auf dem Handy können Sie Passwörter ansehen und kopieren. Neue Passwörter und Änderungen bitte am PC erfassen.'
+    ? 'Auf dem Handy können Sie Passwörter ansehen, kopieren und neue erfassen. Neue Passwörter schicken Sie mit «An PC senden» an den PC.'
     : FS
     ? 'Tipp: Speichern Sie die Tresor-Datei in Ihrem OneDrive-Ordner. Jede Änderung wird sofort dort gespeichert und von OneDrive automatisch hochgeladen.'
     : 'Hinweis: Dieser Browser kann nicht direkt in Dateien speichern. Bitte Microsoft Edge oder Google Chrome verwenden.';
@@ -748,6 +755,7 @@ async function openSession(sess){
     const v = parseVault(S.fileText);
     Object.assign(S, await decryptPayload(sess.dek, v)); normalizeGroups(); S.vault = v; S.dek = sess.dek; S.dekRaw = null;
     enterMain(); setStatus('ok', await connText());
+    afterUnlock();
   } catch(x){
     if (x.code === 'NEED_FOLDER'){ $('sessBox').classList.remove('hidden'); needFolder('errSess', () => openSession(sess)); return; }
     if (x.name === 'NotFoundError'){ $('sessBox').classList.remove('hidden'); needFolder('errSess', () => openSession(sess), true); return; }
@@ -877,7 +885,7 @@ async function pickFolder(startIn){
   catch(x){ if (x.name === 'AbortError') return null; if (!startIn) throw x; dir = await showDirectoryPicker(opts); }
   const fh = await findVaultIn(dir, S.fileName);
   if (!fh) throw new Error('In diesem Ordner liegt keine Tresor-Datei. Bitte den Ordner wählen, in dem «Passwort-Tresor.json» liegt.');
-  S.handle = fh; S.fileName = fh.name; await kvSet('lastHandle', fh); await kvSet('lastDir', dir.name);
+  S.handle = fh; S.fileName = fh.name; await kvSet('lastHandle', fh); await kvSet('lastDir', dir.name); await kvSet('lastDirHandle', dir);
   await showLoc();
   return fh;
 }
@@ -936,6 +944,7 @@ async function doUnlock(method, errId, btn, busyText){
     enterMain(); setStatus('ok', await connText());
     const how = /Finger/.test(busyText) ? 'Fingerabdruck' : /YubiKey/.test(busyText) ? 'YubiKey' : 'Hauptpasswort';
     await logOk(how);
+    afterUnlock();
     if (r.migrated && !MOBILE){ await save('Tresor auf neue Version umgestellt'); toast('Tresor auf die neue Version umgestellt'); }
     await saveSession();
   } catch(x){
@@ -964,8 +973,102 @@ async function logOk(how){
   $('logBar').className = 'msg ' + (f.length ? 'warn' : 'info') + (parts.length ? '' : ' hidden');
 }
 $('btnLogOk').onclick = () => $('logBar').classList.add('hidden');
-function enterMain(){ pwFails = 0; $('logBar').classList.add('hidden'); updateBioBar(); show('scrMain'); document.body.classList.toggle('ro', MOBILE); $('roBar').classList.toggle('hidden', !MOBILE); $('search').value=''; $('saveBar').classList.add('hidden'); updateYkBanner(); render(); }
+function enterMain(){ pwFails = 0; $('logBar').classList.add('hidden'); $('nachBar').classList.add('hidden'); $('pendBar').classList.add('hidden'); updateBioBar(); show('scrMain'); document.body.classList.toggle('ro', MOBILE); $('roBar').classList.toggle('hidden', !MOBILE); $('search').value=''; $('saveBar').classList.add('hidden'); updateYkBanner(); render(); }
 function updateYkBanner(){ $('ykBanner').classList.toggle('hidden', !(YK && S.vault && !ykKeys(S.vault).length)); }
+
+/* ---------- Neue Passwörter vom Handy («Nachtrag») ----------
+   Handy: neue Einträge werden verschlüsselt auf dem Handy gemerkt und als kleine Nachtrags-Datei
+   in den Tresor-Ordner auf OneDrive geschickt. PC: findet die Datei, übernimmt die Einträge, löscht sie. */
+function afterUnlock(){ if (MOBILE) loadPending(); else checkNachtrag(); }
+async function encJson(obj){ const iv = rnd(12); return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({name:'AES-GCM', iv}, S.dek, enc.encode(JSON.stringify(obj)))) }; }
+async function decJson(o){ return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv: unb64(o.iv)}, S.dek, unb64(o.data)))); }
+async function savePending(){
+  const items = S.entries.filter(x => x.pending);
+  if (items.length) await kvSet('pending', await encJson({ items })); else await kvDel('pending');
+  updatePendBar();
+}
+async function loadPending(){
+  const p = await kvGet('pending'); let items = [];
+  if (p){ try { items = (await decJson(p)).items || []; } catch { items = []; } } // anderer Tresor: ignorieren
+  // Was der PC schon übernommen hat (steht in der geladenen Tresor-Datei), ist erledigt
+  const keep = items.filter(x => { const v = S.entries.find(e => e.id === x.id); return !v || (v.changed || '') < (x.changed || ''); });
+  S.entries = S.entries.filter(e => !keep.some(x => x.id === e.id)).concat(keep);
+  if (p && keep.length !== items.length) await savePending(); else updatePendBar();
+  normalizeGroups(); render();
+}
+function updatePendBar(){
+  const items = S.entries.filter(x => x.pending), open = items.filter(x => !x.sent).length;
+  if (!items.length){ $('pendBar').classList.add('hidden'); return; }
+  $('pendText').textContent = open
+    ? '⏳ ' + (open === 1 ? '1 neues Passwort ist' : open + ' neue Passwörter sind') + ' nur auf dem Handy. Bitte an den PC senden, damit es nicht verloren geht.'
+    : '📤 ' + (items.length === 1 ? '1 Passwort wurde' : items.length + ' Passwörter wurden') + ' gesendet. Der PC übernimmt sie beim nächsten Öffnen. Danach hier «Neue Version aus OneDrive laden».';
+  $('pendBar').className = 'msg ' + (open ? 'warn' : 'info');
+  $('btnSend').textContent = open ? '📤 An PC senden' : '📤 Nochmals senden';
+}
+function stamp(){ const d = new Date(), z = n => String(n).padStart(2,'0'); return d.getFullYear() + '-' + z(d.getMonth()+1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()); }
+$('btnSend').onclick = async () => {
+  const items = S.entries.filter(x => x.pending).map(({pending, sent, ...e}) => e);
+  if (!items.length) return;
+  const text = JSON.stringify({ app:'Passwort-Tresor-Nachtrag', version:1, created: new Date().toISOString(), ...(await encJson({ entries: items })) });
+  const file = new File([text], 'Tresor-Nachtrag-' + stamp() + '.txt', { type:'text/plain' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files:[file] })){
+      toast('Im Fenster «OneDrive» wählen und im Tresor-Ordner hochladen');
+      await navigator.share({ files:[file], title:'Tresor-Nachtrag' });
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      alert('Die Nachtrags-Datei wurde heruntergeladen («' + file.name + '»). Bitte in der OneDrive-App in den Tresor-Ordner hochladen.');
+    }
+  } catch(x){ if (x.name === 'AbortError') { toast('Nicht gesendet'); return; } alert('Senden hat nicht geklappt: ' + x.message); return; }
+  S.entries.forEach(x => { if (x.pending) x.sent = true; });
+  await savePending(); render();
+};
+
+/* PC: Nachträge im Tresor-Ordner übernehmen */
+let nachBusy = false;
+async function checkNachtrag(manual){
+  if (MOBILE || !S.handle || !S.dek || nachBusy) return;
+  if (manual) $('nachBar').classList.add('hidden');
+  const dir = await kvGet('lastDirHandle');
+  if (!dir){ if (HAS_DIR) showNachHint(); return; }
+  nachBusy = true;
+  try {
+    let perm = await dir.queryPermission({mode:'readwrite'});
+    if (perm !== 'granted' && manual) perm = await dir.requestPermission({mode:'readwrite'});
+    if (perm !== 'granted'){ showNachHint(true); return; }
+    const files = [];
+    for await (const [n, h] of dir.entries()) if (h.kind === 'file' && /^Tresor-Nachtrag.*\.(txt|json)$/i.test(n)) files.push([n, h]);
+    files.sort((a, b) => a[0] < b[0] ? -1 : 1);
+    const names = [], done = [];
+    for (const [n, h] of files){
+      let o; try { o = JSON.parse(await (await h.getFile()).text()); } catch { continue; }
+      if (o.app !== 'Passwort-Tresor-Nachtrag') continue;
+      let items; try { items = (await decJson(o)).entries || []; } catch { continue; } // gehört zu einem anderen Tresor
+      for (const e of items){
+        const ex = S.entries.find(v => v.id === e.id);
+        if (!ex){ S.entries.push(e); names.push(e.name); }
+        else if ((e.changed || '') > (ex.changed || '')){ Object.assign(ex, e); names.push(e.name); }
+      }
+      done.push(n);
+    }
+    if (manual && !done.length) toast('Keine neuen Passwörter vom Handy gefunden');
+    if (!done.length) return;
+    if (names.length){ normalizeGroups(); render(); await save('Vom Handy übernommen: ' + names.map(n => '«' + n + '»').join(', ')); }
+    if (S.dirty) return; // nicht gespeichert: Nachtrag liegen lassen
+    for (const n of done){ try { await dir.removeEntry(n); } catch {} }
+    if (names.length){ $('nachText').innerHTML = '📥 Vom Handy übernommen: <strong>' + names.map(n => '«' + esc(n) + '»').join(', ') + '</strong>'; $('nachBar').classList.remove('hidden'); }
+  } catch {} finally { nachBusy = false; }
+}
+function showNachHint(perm){
+  $('nachText').innerHTML = perm
+    ? 'Neue Passwörter vom Handy übernehmen? Dazu braucht die App Zugriff auf den Tresor-Ordner.<div class="row" style="margin-top:8px"><button type="button" class="primary small" id="btnNachPerm">📥 Vom Handy übernehmen</button></div>'
+    : 'Damit neue Passwörter vom Handy automatisch übernommen werden, bitte einmal den Tresor-Ordner bestätigen.<div class="row" style="margin-top:8px"><button type="button" class="primary small folderBtn">📂 Tresor-Ordner bestätigen</button></div><div class="folderErr msg err hidden"></div>';
+  folderRetry = () => checkNachtrag(true);
+  $('nachBar').classList.remove('hidden');
+}
+$('nachBar').addEventListener('click', e => { if (e.target.id === 'btnNachPerm'){ $('nachBar').classList.add('hidden'); checkNachtrag(true); } });
+$('btnNachOk').onclick = () => $('nachBar').classList.add('hidden');
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.dek && !MOBILE) checkNachtrag(); });
 
 /* ---------- Sperren ---------- */
 async function lock(reason){
@@ -1043,7 +1146,8 @@ function saveCollapsed(){ try { localStorage.setItem('tresor-zu', JSON.stringify
 const byName = (a, b) => a.name.localeCompare(b.name, 'de-CH', {sensitivity:'base'});
 function card(x, showGroup){
   return `
-    <div class="card entry" data-id="${esc(x.id)}">
+    <div class="card entry${x.pending ? ' pending' : ''}" data-id="${esc(x.id)}">
+      ${x.pending ? `<div class="meta pendTag">${x.sent ? '📤 Gesendet, wird beim nächsten Öffnen am PC übernommen' : '⏳ Nur auf dem Handy: bitte «An PC senden»'}</div>` : ''}
       <div class="namerow"><div class="name">${esc(x.name)}</div>
         <button class="favbtn${x.fav ? ' on' : ''}" data-act="fav" aria-pressed="${x.fav ? 'true' : 'false'}" aria-label="${x.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}" title="${x.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}">${x.fav ? '⭐' : '☆'}</button></div>
       ${showGroup && x.group ? `<div class="meta">📁 ${esc(gIcon([x.group[0]]) + gLabel(x.group))}</div>` : ''}
@@ -1084,7 +1188,7 @@ function render(){
   const q = $('search').value.trim().toLowerCase();
   const f = $('gFilter').value;
   const L = $('list');
-  if (!S.entries.length && !S.groups.length){ L.innerHTML = '<div class="card empty">Noch keine Passwörter gespeichert.<br>' + (MOBILE ? 'Bitte am PC erfassen.' : 'Klicken Sie auf <strong>«+ Neues Passwort»</strong>.') + '</div>'; return; }
+  if (!S.entries.length && !S.groups.length){ L.innerHTML = '<div class="card empty">Noch keine Passwörter gespeichert.<br>' + 'Klicken Sie auf <strong>«+ Neues Passwort»</strong>.' + '</div>'; return; }
   let pool = S.entries;
   if (f === 'fav') pool = pool.filter(x => x.fav);
   else if (f === 'none') pool = pool.filter(x => !x.group);
@@ -1126,8 +1230,8 @@ $('list').onclick = async e => {
   else if (act === 'cu') copy(x.user || '', 'Benutzername');
   else if (act === 'show'){ const p = card.querySelector('[data-pw]'); const on = b.dataset.on !== '1';
     p.textContent = on ? (x.pw || '(leer)') : '••••••••'; b.dataset.on = on ? '1' : ''; b.textContent = on ? '🙈 Verbergen' : '👁 Anzeigen'; }
+  else if (act === 'edit' && (!MOBILE || x.pending)) openDlg(x);
   else if (MOBILE) return;
-  else if (act === 'edit') openDlg(x);
   else if (act === 'fav'){ x.fav = !x.fav; if (!x.fav) delete x.fav; render(); await save((x.fav ? 'Favorit: ' : 'Kein Favorit mehr: ') + '«' + x.name + '»'); toast(x.fav ? 'Als Favorit markiert' : 'Favorit entfernt'); }
 };
 
@@ -1149,7 +1253,7 @@ function openDlg(x){
   const f = $('gFilter').value;
   fillEntryGroups(x ? x.group : (f && !['all','fav','none'].includes(f) ? keyToPath(f) : null));
   $('ePw').type = 'password';
-  $('btnDelete').classList.toggle('hidden', !x);
+  $('btnDelete').classList.toggle('hidden', !x || (MOBILE && !x.pending));
   $('dlg').showModal(); $('eName').focus();
 }
 /* Neue Gruppe anlegen; gibt Pfad zurück oder wirft Fehlermeldung */
@@ -1164,7 +1268,7 @@ function createGroup(name, parentPath, icon=''){
   else S.groups.push({path, icon});
   return path;
 }
-$('btnAdd').onclick = () => { if (!MOBILE) openDlg(null); };
+$('btnAdd').onclick = () => openDlg(null);
 $('btnCancel').onclick = () => $('dlg').close();
 $('fEntry').onsubmit = async e => {
   e.preventDefault();
@@ -1182,12 +1286,14 @@ $('fEntry').onsubmit = async e => {
   if (group) x.group = group; else delete x.group;
   if ($('eFav').checked) x.fav = true; else delete x.fav;
   const isNew = !S.editId;
+  if (MOBILE){ x.pending = true; delete x.sent; $('dlg').close(); render(); await savePending(); toast('Auf dem Handy gespeichert. Bitte «An PC senden».'); return; }
   $('dlg').close(); render(); await save((isNew ? 'Neu: ' : 'Geändert: ') + '«' + x.name + '»'); toast('Gespeichert');
 };
 $('btnDelete').onclick = async () => {
   const x = S.entries.find(v => v.id === S.editId); if (!x) return;
   if (!confirm('«' + x.name + '» wirklich löschen?')) return;
   S.entries = S.entries.filter(v => v.id !== S.editId);
+  if (MOBILE){ $('dlg').close(); render(); await savePending(); toast('Gelöscht'); return; }
   $('dlg').close(); render(); await save('Gelöscht: «' + x.name + '»'); toast('Gelöscht');
 };
 

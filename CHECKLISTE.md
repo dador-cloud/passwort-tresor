@@ -29,6 +29,8 @@
 - [ ] Omar testet 2.10 auf dem Handy (Teilen → Tresor, YubiKey per NFC)
 - [x] Version 2.11: Ort der Datei auf Startseite, Fingerabdruck auf dem Handy (Schlüssel nur auf dem Handy), «Zuletzt entsperrt» + Warnung bei Fehlversuchen, Liste «Letzte Änderungen» mit Gerätename (12.12.2026)
 - [ ] Omar testet Fingerabdruck auf dem Handy und setzt Gerätenamen auf jedem PC
+- [x] Version 2.12: Neues Passwort auf dem Handy erfassen, «An PC senden» als verschlüsselte Nachtrags-Datei in OneDrive, PC übernimmt automatisch (12.12.2026)
+- [ ] Omar testet Nachtrag Handy → OneDrive → PC (Teilen-Fenster: OneDrive wählen)
 - [ ] Später evtl.: Handy auch speichern (direkte OneDrive-Verbindung, Microsoft-Anmeldung)
 
 ## Nächste Ideen (noch nicht beauftragt)

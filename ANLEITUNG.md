@@ -1,5 +1,5 @@
 PASSWORT-TRESOR – ANLEITUNG
-Version 2.11  ·  Stand 12.12.2026, 09:24 Uhr
+Version 2.12  ·  Stand 12.12.2026, 09:38 Uhr
 ======================================================================
 
 
@@ -188,8 +188,9 @@ WICHTIG: Ohne Hauptpasswort UND ohne YubiKey kann niemand den
 10. AUF DEM HANDY (ANDROID)
 ----------------------------------------------------------------------
 
-Auf dem Handy können Sie Passwörter ANSEHEN und KOPIEREN.
-Neue Passwörter und Änderungen erfassen Sie weiterhin am PC.
+Auf dem Handy können Sie Passwörter ANSEHEN und KOPIEREN
+und NEUE Passwörter erfassen (siehe Abschnitt 11).
+Bestehende Passwörter ändern Sie am PC.
 
 WICHTIG: Die Tresor-Datei NICHT in OneDrive oder unter
          «Downloads» antippen. Das Handy weiss nicht, was es
@@ -250,7 +251,7 @@ Danach:
    OneDrive-App an «Tresor» teilen).
 
    Ganz unten in der App steht die Versionsnummer.
-   Aktuell ist «Version 2.11».
+   Aktuell ist «Version 2.12».
 
    Unter dem Dateinamen steht «Stand …». So sehen Sie, wie
    aktuell die Kopie auf dem Handy ist.
@@ -260,7 +261,50 @@ TIPP: Nicht die Datei «Passwort-Tresor.html» wählen.
 
 
 
-11. FINGERABDRUCK AUF DEM HANDY
+11. NEUES PASSWORT AUF DEM HANDY ERFASSEN
+----------------------------------------------------------------------
+
+Auf dem Handy:
+
+1. Im Tresor auf «+ Neues Passwort» tippen.
+
+2. Ausfüllen und «Speichern» tippen.
+   Der Eintrag hat einen gestrichelten Rahmen und den Hinweis
+   «Nur auf dem Handy».
+
+3. Oben im gelben Kasten auf «An PC senden» tippen.
+
+4. Im Fenster «OneDrive» wählen.
+
+5. Zum Tresor-Ordner gehen und «Hochladen» bzw. «Speichern»
+   tippen. Es entsteht eine Datei «Tresor-Nachtrag-...txt».
+   Sie ist verschlüsselt.
+
+Am PC:
+
+6. Den Tresor öffnen. Die App übernimmt das neue Passwort
+   automatisch und löscht die Nachtrags-Datei.
+   Oben steht dann «Vom Handy übernommen: ...».
+
+Danach wieder auf dem Handy:
+
+7. «Sperren» → «Neue Version aus OneDrive laden» und die
+   Tresor-Datei wählen. Der Hinweis «Nur auf dem Handy»
+   verschwindet.
+
+WICHTIG: Am PC fragt die App beim ersten Mal:
+         «Bitte einmal den Tresor-Ordner bestätigen».
+         Auf «Tresor-Ordner bestätigen» klicken und den
+         Tresor-Ordner wählen. Das ist auf jedem PC nur
+         einmal nötig.
+
+TIPP: Bis der PC das Passwort übernommen hat, sehen Sie es auf
+      dem Handy trotzdem. Sie können es dort auch noch ändern
+      und nochmals senden.
+
+
+
+12. FINGERABDRUCK AUF DEM HANDY
 ----------------------------------------------------------------------
 
 Einrichten (einmal):
@@ -291,7 +335,7 @@ TIPP: Der Fingerabdruck wird nur auf dem Handy gespeichert,
 
 
 
-12. WER HAT DEN TRESOR GEÖFFNET?
+13. WER HAT DEN TRESOR GEÖFFNET?
 ----------------------------------------------------------------------
 
 Wo ist meine Tresor-Datei?
@@ -343,7 +387,7 @@ Bei OneDrive selbst:
 
 
 
-13. WICHTIG ZUM SCHLUSS
+14. WICHTIG ZUM SCHLUSS
 ----------------------------------------------------------------------
 
    Den Ersatz-YubiKey zu Hause sicher aufbewahren,
