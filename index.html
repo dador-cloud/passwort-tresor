@@ -80,6 +80,8 @@ button.big{font-size:1.05rem;padding:12px 18px}
 .ro #btnAdd,.ro #btnSettings,.ro #ykBanner,.ro #saveBar,.ro [data-act=edit],.ro .favbtn:not(.on),.mob .pc-only,html:not(.mob) .mob-only{display:none!important}
 .ro .favbtn{pointer-events:none}
 .roHint{font-size:.92rem}
+.loc{word-break:break-word}
+.chItem{padding:6px 0;border-bottom:1px solid var(--line)}
 .msg{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:.95rem}
 .msg.err{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
 .msg.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
@@ -164,7 +166,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
   <!-- Heute schon entsperrt -->
   <div id="sessBox" class="card hidden">
     <h2>Tresor ist heute schon entsperrt</h2>
-    <p class="muted">Datei: <strong class="lastName"></strong></p>
+    <p class="muted loc"><span class="locText">Datei: <strong class="lastName"></strong></span><span class="copyDate"></span></p>
     <button id="btnSess" class="primary big">Tresor öffnen</button>
     <div id="errSess" class="msg err hidden"></div>
   </div>
@@ -172,8 +174,9 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
   <!-- Entsperren (bekannte Datei) -->
   <div id="lastBox" class="card hidden">
     <h2>Tresor entsperren</h2>
-    <p class="muted">Datei: <strong class="lastName"></strong><span class="copyDate"></span></p>
+    <p class="muted loc"><span class="locText">Datei: <strong class="lastName"></strong></span><span class="copyDate"></span></p>
     <div class="yk-only">
+      <button class="primary big bioBtn hidden" data-err="errLast" style="width:100%;margin-bottom:10px">👆 Mit Fingerabdruck entsperren</button>
       <button id="btnYkLast" class="primary big" style="width:100%">🔑 Mit YubiKey entsperren</button>
       <p class="muted pc-only" style="font-size:.9rem;margin:6px 0 0">YubiKey einstecken, auf den Knopf klicken und dann den YubiKey berühren, sobald er blinkt.</p>
       <p class="muted mob-only" style="font-size:.9rem;margin:6px 0 0">Auf den Knopf tippen und den YubiKey hinten ans Handy halten, bis es piepst oder vibriert (oder einstecken und berühren).</p>
@@ -227,6 +230,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
   <div class="card">
     <p class="muted">Datei: <strong id="unlockName"></strong></p>
     <div class="yk-only">
+      <button class="primary big bioBtn hidden" data-err="errUnlock" style="width:100%;margin-bottom:10px">👆 Mit Fingerabdruck entsperren</button>
       <button id="btnYkUnlock" class="primary big" style="width:100%">🔑 Mit YubiKey entsperren</button>
       <p class="muted pc-only" style="font-size:.9rem;margin:6px 0 0">YubiKey einstecken, auf den Knopf klicken und dann den YubiKey berühren, sobald er blinkt.</p>
       <p class="muted mob-only" style="font-size:.9rem;margin:6px 0 0">Auf den Knopf tippen und den YubiKey hinten ans Handy halten, bis es piepst oder vibriert (oder einstecken und berühren).</p>
@@ -260,7 +264,13 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
     <div style="margin-bottom:8px">Noch kein YubiKey eingerichtet. Mit YubiKey müssen Sie kein Passwort mehr eintippen.</div>
     <button id="btnYkBanner" class="primary small">YubiKey einrichten</button>
   </div>
-  <div id="roBar" class="msg info roHint hidden">📱 Handy: Passwörter ansehen und kopieren. Neue Passwörter und Änderungen bitte am PC erfassen.<span class="copyDate"></span></div>
+  <div id="roBar" class="msg info roHint hidden">📱 Handy: Passwörter ansehen und kopieren. Neue Passwörter und Änderungen bitte am PC erfassen.<span class="copyDate"></span><br><button type="button" id="btnBioOff" class="linkbtn hidden">👆 Fingerabdruck ausschalten</button></div>
+  <div id="logBar" class="msg info hidden"><div id="logText"></div><button id="btnLogOk" class="small" style="margin-top:8px">OK</button></div>
+  <div id="bioBar" class="msg info hidden">
+    <div id="bioText" style="margin-bottom:8px"></div>
+    <button id="btnBio" class="primary small">👆 Fingerabdruck einrichten</button>
+    <div id="errBio" class="msg err hidden"></div>
+  </div>
   <div id="saveBar" class="msg warn hidden">
     <div style="margin-bottom:8px">Änderungen sind noch nicht auf OneDrive gespeichert.</div>
     <button id="btnSaveManual" class="primary small">Datei jetzt speichern</button>
@@ -367,6 +377,13 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
     <button class="small primary installBtn">📥 Als App installieren</button>
   </div>
 
+  <h3>Name dieses Geräts</h3>
+  <p class="muted" style="font-size:.92rem">Erscheint in der Liste «Letzte Änderungen», damit Sie sehen, wo etwas geändert wurde.</p>
+  <form id="fDev" class="row"><input id="devName" maxlength="30" aria-label="Name dieses Geräts" placeholder="z. B. «Mini-PC Büro»" style="flex:1 1 160px;min-width:0" autocomplete="off"><button class="small" type="submit">Speichern</button></form>
+
+  <h3>Letzte Änderungen</h3>
+  <div id="chList" class="muted" style="font-size:.92rem"></div>
+
   <h3>Notfall-Liste</h3>
   <p class="muted" style="font-size:.92rem">Alle Passwörter auf Papier, für den Tresor zu Hause.</p>
   <button id="btnPrint" class="small">🖨 Drucken</button>
@@ -379,7 +396,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;margin:20px 0}
 
 <script>
 "use strict";
-const VERSION = '2.10 (10.12.2026)';
+const VERSION = '2.11 (12.12.2026)';
 const $ = id => document.getElementById(id);
 const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
 /* Auf dem Handy: Datei nur lesen (OneDrive legt dort keinen normalen Ordner an), Kopie wird im Browser gemerkt */
@@ -391,7 +408,7 @@ const FILE_TYPES = [{description:'Passwort-Tresor', accept:{'application/json':[
 
 /* Zustand: dek = Datenschlüssel (CryptoKey), dekRaw = nur vorhanden direkt nach Entsperren mit Passwort/YubiKey */
 let S;
-function resetState(){ S = { handle:null, fileName:'', fileText:'', vault:null, dek:null, dekRaw:null, entries:[], groups:[], dirty:false, lastMod:0, editId:null }; }
+function resetState(){ S = { handle:null, fileName:'', fileText:'', vault:null, dek:null, dekRaw:null, entries:[], groups:[], changes:[], dirty:false, lastMod:0, editId:null }; }
 resetState();
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -453,12 +470,12 @@ function parseVault(text){
   return o;
 }
 async function decryptPayload(dek, v){
-  try { const o = JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(v.iv)}, dek, unb64(v.data)))); return { entries: o.entries || [], groups: o.groups || [] }; }
+  try { const o = JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(v.iv)}, dek, unb64(v.data)))); return { entries: o.entries || [], groups: o.groups || [], changes: o.changes || [] }; }
   catch { throw new Error('Die Tresor-Datei passt nicht zum Schlüssel (oder ist beschädigt).'); }
 }
 async function sealVault(){
   const iv = rnd(12);
-  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, S.dek, enc.encode(JSON.stringify({entries:S.entries, groups:S.groups})));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, S.dek, enc.encode(JSON.stringify({entries:S.entries, groups:S.groups, changes:(S.changes||[]).slice(-30)})));
   return JSON.stringify({app:'Passwort-Tresor', version:2, keys:S.vault.keys, iv:b64(iv), data:b64(ct), saved:new Date().toISOString()}, null, 1);
 }
 
@@ -531,6 +548,74 @@ async function addYubiKey(label){
   S.vault.keys.push(entry);
 }
 
+/* ---------- Fingerabdruck / Gesicht auf dem Handy ----------
+   Der Datenschlüssel wird mit einem Schlüssel aus dem Fingerabdruck-Speicher des Handys eingepackt
+   und nur auf diesem Handy gespeichert (nicht in der Tresor-Datei). */
+let BIO_OK = false;
+const bioReady = (async () => { try { BIO_OK = MOBILE && YK && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { BIO_OK = false; } })();
+async function bioGet(b){
+  const cred = await navigator.credentials.get({ publicKey:{
+    challenge: rnd(32), rpId: location.hostname, timeout: 60000, userVerification:'required',
+    allowCredentials: [{ type:'public-key', id: unb64(b.credId) }],
+    extensions:{ prf:{ eval:{ first: unb64(b.prfSalt) } } } } });
+  const out = cred.getClientExtensionResults().prf?.results?.first;
+  if (!out) throw new Error('Dieses Handy liefert den Schlüssel für den Fingerabdruck nicht. Bitte mit YubiKey oder Hauptpasswort entsperren.');
+  return out;
+}
+async function addBio(){
+  const prfSalt = rnd(32);
+  const cred = await navigator.credentials.create({ publicKey:{
+    rp:{ name:'Passwort-Tresor', id: location.hostname },
+    user:{ id: rnd(16), name:'Passwort-Tresor', displayName:'Passwort-Tresor (Fingerabdruck)' },
+    challenge: rnd(32), timeout: 60000, attestation:'none',
+    pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}],
+    authenticatorSelection:{ authenticatorAttachment:'platform', residentKey:'preferred', userVerification:'required' },
+    hints:['client-device'],
+    extensions:{ prf:{ eval:{ first: prfSalt } } } } });
+  const ext = cred.getClientExtensionResults().prf;
+  if (!ext || ext.enabled === false) throw new Error('Dieses Handy unterstützt das Entsperren mit Fingerabdruck für Web-Apps leider nicht. YubiKey und Hauptpasswort funktionieren weiter.');
+  const b = { credId: b64(cred.rawId), prfSalt: b64(prfSalt), added: new Date().toISOString() };
+  let out = ext.results?.first;
+  if (!out){ toast('Bitte den Finger nochmals auflegen'); out = await bioGet(b); }
+  Object.assign(b, await wrap(await prfKek(out), S.dekRaw));
+  await kvSet('bio', b);
+}
+async function unlockWithBio(v){
+  const b = await kvGet('bio');
+  if (!b) throw new Error('Auf diesem Handy ist kein Fingerabdruck eingerichtet.');
+  const out = await bioGet(b);
+  let raw; try { raw = await unwrap(await prfKek(out), b); } catch { throw new Error('Der Fingerabdruck passt nicht zu diesem Tresor.'); }
+  let p; try { p = await decryptPayload(await importDek(raw), v); }
+  catch { await kvDel('bio'); await showBioBtns(); throw new Error('Der Fingerabdruck gehört zu einem anderen Tresor und wurde entfernt. Bitte mit YubiKey oder Hauptpasswort entsperren und ihn danach neu einrichten.'); }
+  S.vault = v;
+  return { raw, ...p };
+}
+async function showBioBtns(){
+  await bioReady;
+  const has = BIO_OK && !!(await kvGet('bio'));
+  document.querySelectorAll('.bioBtn').forEach(b => b.classList.toggle('hidden', !has));
+  return has;
+}
+async function updateBioBar(){
+  await bioReady;
+  const bar = $('bioBar'); err('errBio');
+  if (!BIO_OK){ bar.classList.add('hidden'); return; }
+  const has = !!(await kvGet('bio'));
+  $('btnBioOff').classList.toggle('hidden', !has);
+  if (!has && S.dekRaw){ $('bioText').textContent = '👆 Nächstes Mal einfach mit dem Fingerabdruck entsperren?'; bar.classList.remove('hidden'); }
+  else bar.classList.add('hidden');
+}
+$('btnBioOff').onclick = async () => {
+  if (!confirm('Entsperren mit Fingerabdruck auf diesem Handy ausschalten?')) return;
+  await kvDel('bio'); toast('Fingerabdruck ausgeschaltet'); updateBioBar();
+};
+$('btnBio').onclick = async () => {
+  const b = $('btnBio');
+  try { await busy(b, 'Finger auflegen …', addBio); toast('Fingerabdruck eingerichtet. Ab dem nächsten Mal genügt der Finger.'); updateBioBar(); }
+  catch(x){ err('errBio', x.name === 'NotAllowedError' ? 'Abgebrochen. Bitte nochmals versuchen.' : x.message); }
+};
+document.querySelectorAll('.bioBtn').forEach(b => b.onclick = e => doUnlock(unlockWithBio, b.dataset.err, e.currentTarget, 'Finger auflegen …'));
+
 /* ---------- Kleine Datenbank im Browser (Datei-Verknüpfung + Tages-Entsperrung) ---------- */
 function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('pwtresor', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function kvSet(k, v){ try { const db = await idb(); await new Promise(r => { const t = db.transaction('kv','readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = r; t.onerror = r; }); } catch {} }
@@ -549,7 +634,12 @@ async function ensurePermission(h){
 
 /* ---------- Speichern ---------- */
 function setStatus(cls, text){ const s=$('status'); s.className='status ' + cls; s.textContent=text; }
-async function save(){
+/* Gerätename für die Liste «Letzte Änderungen» */
+let devName = '';
+function devGuess(){ return MOBILE ? 'Handy' : /Windows/.test(navigator.userAgent) ? 'Windows-PC' : 'Computer'; }
+async function loadDev(){ devName = (await kvGet('device')) || ''; }
+async function save(what){
+  if (what){ S.changes = (S.changes || []).concat([{ t: new Date().toISOString(), dev: devName || devGuess(), what }]).slice(-30); }
   const text = await sealVault();
   S.fileText = text;
   if (S.handle){
@@ -601,7 +691,7 @@ async function initStart(){
   if (!h){ if (YK) $('firstBox').classList.remove('hidden'); return; }
   $('btnOpen').classList.remove('primary');
   S.handle = h; S.fileName = h.name;
-  document.querySelectorAll('.lastName').forEach(e => e.textContent = h.name);
+  await showLoc();
   $('pickTitle').textContent = 'Andere Datei'; $('btnOpen').textContent = 'Anderen Tresor öffnen';
   const sess = await getSession();
   if (sess && sess.fileName === h.name){
@@ -615,9 +705,26 @@ async function initStart(){
   pwCollapse('fUnlockLast', YK && lastHadYk());
   if (!YK) setTimeout(()=>$('pwLast').focus(), 50);
 }
+/* Ort der Tresor-Datei anzeigen (den ganzen Pfad gibt der Browser aus Sicherheitsgründen nicht heraus) */
+async function showLoc(){
+  let html;
+  if (MOBILE){
+    html = '📱 Kopie auf diesem Handy: <strong>' + esc(S.fileName) + '</strong>';
+  } else {
+    const dir = await kvGet('lastDir');
+    html = (dir ? '📁 Ordner <strong>«' + esc(dir) + '»</strong><br>' : '') + '📄 Datei <strong>«' + esc(S.fileName) + '»</strong>';
+    try { if (S.handle && (await S.handle.queryPermission({mode:'read'})) === 'granted'){ const f = await S.handle.getFile(); html += '<br>🕒 zuletzt geändert ' + esc(fmtDate(f.lastModified)); } } catch {}
+  }
+  document.querySelectorAll('.locText').forEach(e => e.innerHTML = html);
+}
 /* Handy: gemerkte Kopie der Tresor-Datei verwenden */
 function fmtDate(iso){ try { return new Date(iso).toLocaleString('de-CH', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); } catch { return ''; } }
 function showCopyDate(c){ const t = c ? ' (Stand ' + fmtDate(c.saved || c.loaded) + ')' : ''; document.querySelectorAll('.copyDate').forEach(e => e.textContent = t); }
+async function connText(){
+  if (!S.handle) return 'Geöffnet: «' + S.fileName + '»';
+  const dir = await kvGet('lastDir');
+  return '✓ Verbunden mit ' + (dir ? '«' + dir + '» › ' : '') + '«' + S.fileName + '»';
+}
 async function initPhone(){
   $('fileInput').removeAttribute('accept'); // OneDrive meldet .json oft nicht als JSON: sonst wäre die Datei grau
   $('btnOpen').textContent = 'Tresor-Datei wählen';
@@ -625,13 +732,13 @@ async function initPhone(){
   showCopyDate(c);
   if (!c){ $('phoneBox').classList.remove('hidden'); return; }
   S.fileName = c.name; S.fileText = c.text;
-  document.querySelectorAll('.lastName').forEach(e => e.textContent = c.name);
+  await showLoc(); await showBioBtns();
   $('btnOpen').classList.remove('primary'); $('pickTitle').textContent = 'Neuere Version';
   $('btnOpen').textContent = 'Neue Version aus OneDrive laden';
   const sess = await getSession();
   if (sess && sess.fileName === c.name){ $('sessBox').classList.remove('hidden'); return; }
   $('lastBox').classList.remove('hidden');
-  pwCollapse('fUnlockLast', YK && lastHadYk());
+  pwCollapse('fUnlockLast', YK && (lastHadYk() || await showBioBtns()));
 }
 async function openSession(sess){
   folderRetry = () => openSession(sess);
@@ -640,7 +747,7 @@ async function openSession(sess){
     try { if (S.handle) await readHandle('errSess', t => { btn.textContent = t; }); } finally { btn.disabled = false; btn.textContent = old; }
     const v = parseVault(S.fileText);
     Object.assign(S, await decryptPayload(sess.dek, v)); normalizeGroups(); S.vault = v; S.dek = sess.dek; S.dekRaw = null;
-    enterMain(); setStatus('ok', '✓ Verbunden mit «' + S.fileName + '»');
+    enterMain(); setStatus('ok', await connText());
   } catch(x){
     if (x.code === 'NEED_FOLDER'){ $('sessBox').classList.remove('hidden'); needFolder('errSess', () => openSession(sess)); return; }
     if (x.name === 'NotFoundError'){ $('sessBox').classList.remove('hidden'); needFolder('errSess', () => openSession(sess), true); return; }
@@ -674,7 +781,7 @@ $('fNew').onsubmit = async e => {
     const raw = rnd(32);
     S.vault = { keys:[await pwKeyEntry(p1, raw)] };
     S.dekRaw = raw; S.dek = await importDek(raw); S.entries = []; S.groups = [];
-    enterMain(); await save(); await saveSession();
+    enterMain(); await save('Tresor angelegt'); await saveSession();
   });
 };
 
@@ -737,9 +844,10 @@ async function gotoUnlock(){
   try { if (S.handle) S.fileText = await (await S.handle.getFile()).text(); v = parseVault(S.fileText); } catch {}
   const hasYkHere = !!(v && YK && ykKeys(v).length);
   const hasYkAnywhere = !!(v && (v.keys || []).some(k => k.type === 'yubikey'));
-  if (hasYkHere){ pwCollapse('fUnlock', true); $('btnYkUnlock').focus(); }
+  const hasBio = MOBILE && await showBioBtns();
+  if (hasYkHere || hasBio){ pwCollapse('fUnlock', true); (hasBio ? $('scrUnlock').querySelector('.bioBtn') : $('btnYkUnlock')).focus(); }
   else if (!YK && hasYkAnywhere) $('appHint').classList.remove('hidden');
-  if (!hasYkHere) $('pwUnlock').focus();
+  if (!hasYkHere && !hasBio) $('pwUnlock').focus();
 }
 
 /* Gemeinsamer Entsperr-Ablauf: method = (vault) => {raw, entries, migrated?} */
@@ -769,8 +877,8 @@ async function pickFolder(startIn){
   catch(x){ if (x.name === 'AbortError') return null; if (!startIn) throw x; dir = await showDirectoryPicker(opts); }
   const fh = await findVaultIn(dir, S.fileName);
   if (!fh) throw new Error('In diesem Ordner liegt keine Tresor-Datei. Bitte den Ordner wählen, in dem «Passwort-Tresor.json» liegt.');
-  S.handle = fh; S.fileName = fh.name; await kvSet('lastHandle', fh);
-  document.querySelectorAll('.lastName').forEach(e => e.textContent = fh.name);
+  S.handle = fh; S.fileName = fh.name; await kvSet('lastHandle', fh); await kvSet('lastDir', dir.name);
+  await showLoc();
   return fh;
 }
 const FOLDER_TEXT = 'Bitte einmal den Tresor-Ordner bestätigen, damit die App die Tresor-Datei bearbeiten darf: Auf den Knopf klicken, im Windows-Fenster den Ordner wählen, in dem «Passwort-Tresor.json» liegt, und «Ordner auswählen» klicken. Fragt der Browser danach, ob Dateien bearbeitet werden dürfen: «Dateien bearbeiten» bzw. «Zulassen».';
@@ -807,7 +915,7 @@ async function readHandle(errId, setText){
   err(errId);
 }
 /* Ein hängender Versuch darf durch einen neuen ersetzt werden, sobald der Hinweis erschienen ist */
-const UNLOCK_BTNS = ['btnYkLast', 'btnYkUnlock', 'btnSess'].map(id => $(id)).concat([...document.querySelectorAll('#fUnlock [type=submit], #fUnlockLast [type=submit]')]);
+const UNLOCK_BTNS = ['btnYkLast', 'btnYkUnlock', 'btnSess'].map(id => $(id)).concat([...document.querySelectorAll('#fUnlock [type=submit], #fUnlockLast [type=submit], .bioBtn')]);
 UNLOCK_BTNS.forEach(b => b.dataset.label = b.textContent);
 function resetUnlockBtns(){ UNLOCK_BTNS.forEach(b => { b.disabled = false; b.textContent = b.dataset.label; }); }
 let attempt = 0, unlocking = false;
@@ -824,13 +932,16 @@ async function doUnlock(method, errId, btn, busyText){
     setText(busyText);
     const r = await method(parseVault(S.fileText));
     if (my !== attempt) return;
-    S.dekRaw = r.raw; S.dek = await importDek(r.raw); S.entries = r.entries; S.groups = r.groups || []; normalizeGroups(); rememberYk(YK && ykKeys(S.vault).length > 0);
-    enterMain(); setStatus('ok', S.handle ? '✓ Verbunden mit «' + S.fileName + '»' : 'Geöffnet: «' + S.fileName + '»');
-    if (r.migrated && !MOBILE){ await save(); toast('Tresor auf die neue Version umgestellt'); }
+    S.dekRaw = r.raw; S.dek = await importDek(r.raw); S.entries = r.entries; S.groups = r.groups || []; S.changes = r.changes || []; normalizeGroups(); rememberYk(YK && ykKeys(S.vault).length > 0);
+    enterMain(); setStatus('ok', await connText());
+    const how = /Finger/.test(busyText) ? 'Fingerabdruck' : /YubiKey/.test(busyText) ? 'YubiKey' : 'Hauptpasswort';
+    await logOk(how);
+    if (r.migrated && !MOBILE){ await save('Tresor auf neue Version umgestellt'); toast('Tresor auf die neue Version umgestellt'); }
     await saveSession();
   } catch(x){
     if (my !== attempt) return;
     if (x.code === 'NEED_FOLDER'){ needFolder(errId, () => doUnlock(method, errId, btn, busyText)); return; }
+    if (x.message === PW_WRONG || /passt nicht|nicht eingerichtet/.test(x.message)) logFail(x.message === PW_WRONG ? 'falsches Hauptpasswort' : /Finger/.test(busyText) ? 'Fingerabdruck passt nicht' : 'fremder YubiKey');
     if (x.message === PW_WRONG) pwWrong(errId, errId === 'errLast' ? 'pwLast' : 'pwUnlock');
     else if (x.name === 'NotFoundError' && HAS_DIR) needFolder(errId, () => doUnlock(method, errId, btn, busyText), true);
     else err(errId, x.name === 'NotFoundError' ? 'Die Datei wurde nicht gefunden (verschoben oder umbenannt?). Bitte «Anderen Tresor öffnen» wählen.' : ykError(x));
@@ -841,7 +952,19 @@ $('fUnlockLast').onsubmit = e => { e.preventDefault(); const pw = $('pwLast').va
 $('btnYkLast').onclick = e => doUnlock(unlockWithYk, 'errLast', e.currentTarget, 'YubiKey jetzt berühren …');
 $('btnYkUnlock').onclick = e => doUnlock(unlockWithYk, 'errUnlock', e.currentTarget, 'YubiKey jetzt berühren …');
 
-function enterMain(){ pwFails = 0; show('scrMain'); document.body.classList.toggle('ro', MOBILE); $('roBar').classList.toggle('hidden', !MOBILE); $('search').value=''; $('saveBar').classList.add('hidden'); updateYkBanner(); render(); }
+/* Protokoll auf diesem Gerät: wann zuletzt entsperrt, Fehlversuche seither */
+async function logFail(how){ const l = (await kvGet('log')) || {}; l.fails = (l.fails || []).concat([{ t: Date.now(), how }]).slice(-50); await kvSet('log', l); }
+async function logOk(how){
+  const l = (await kvGet('log')) || {}; const parts = [];
+  if (l.last) parts.push('Zuletzt entsperrt auf diesem Gerät: ' + esc(fmtDate(l.last.t)) + ' mit ' + esc(l.last.how) + '.');
+  const f = l.fails || [];
+  if (f.length) parts.push('<strong>⚠ Seither ' + (f.length === 1 ? '1 Fehlversuch' : f.length + ' Fehlversuche') + ', zuletzt ' + esc(fmtDate(f[f.length-1].t)) + ' (' + esc(f[f.length-1].how) + ').</strong> Waren Sie das nicht? Dann das Hauptpasswort ändern.');
+  await kvSet('log', { last: { t: Date.now(), how }, fails: [] });
+  $('logText').innerHTML = parts.join('<br>');
+  $('logBar').className = 'msg ' + (f.length ? 'warn' : 'info') + (parts.length ? '' : ' hidden');
+}
+$('btnLogOk').onclick = () => $('logBar').classList.add('hidden');
+function enterMain(){ pwFails = 0; $('logBar').classList.add('hidden'); updateBioBar(); show('scrMain'); document.body.classList.toggle('ro', MOBILE); $('roBar').classList.toggle('hidden', !MOBILE); $('search').value=''; $('saveBar').classList.add('hidden'); updateYkBanner(); render(); }
 function updateYkBanner(){ $('ykBanner').classList.toggle('hidden', !(YK && S.vault && !ykKeys(S.vault).length)); }
 
 /* ---------- Sperren ---------- */
@@ -1005,7 +1128,7 @@ $('list').onclick = async e => {
     p.textContent = on ? (x.pw || '(leer)') : '••••••••'; b.dataset.on = on ? '1' : ''; b.textContent = on ? '🙈 Verbergen' : '👁 Anzeigen'; }
   else if (MOBILE) return;
   else if (act === 'edit') openDlg(x);
-  else if (act === 'fav'){ x.fav = !x.fav; if (!x.fav) delete x.fav; render(); await save(); toast(x.fav ? 'Als Favorit markiert' : 'Favorit entfernt'); }
+  else if (act === 'fav'){ x.fav = !x.fav; if (!x.fav) delete x.fav; render(); await save((x.fav ? 'Favorit: ' : 'Kein Favorit mehr: ') + '«' + x.name + '»'); toast(x.fav ? 'Als Favorit markiert' : 'Favorit entfernt'); }
 };
 
 /* ---------- Eintrag bearbeiten ---------- */
@@ -1058,13 +1181,14 @@ $('fEntry').onsubmit = async e => {
   else { x = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(), ...data }; S.entries.push(x); }
   if (group) x.group = group; else delete x.group;
   if ($('eFav').checked) x.fav = true; else delete x.fav;
-  $('dlg').close(); render(); await save(); toast('Gespeichert');
+  const isNew = !S.editId;
+  $('dlg').close(); render(); await save((isNew ? 'Neu: ' : 'Geändert: ') + '«' + x.name + '»'); toast('Gespeichert');
 };
 $('btnDelete').onclick = async () => {
   const x = S.entries.find(v => v.id === S.editId); if (!x) return;
   if (!confirm('«' + x.name + '» wirklich löschen?')) return;
   S.entries = S.entries.filter(v => v.id !== S.editId);
-  $('dlg').close(); render(); await save(); toast('Gelöscht');
+  $('dlg').close(); render(); await save('Gelöscht: «' + x.name + '»'); toast('Gelöscht');
 };
 
 /* ---------- Symbol-Auswahl für Gruppen ---------- */
@@ -1122,7 +1246,7 @@ function renderGroupAdmin(){
       </div></div>`;
   }).join('');
 }
-async function groupsChanged(){ normalizeGroups(); renderGroupAdmin(); render(); await save(); }
+async function groupsChanged(){ normalizeGroups(); renderGroupAdmin(); render(); await save('Gruppen geändert'); }
 $('gList').onclick = async e => {
   const b = e.target.closest('button[data-g]'); if (!b) return;
   const act = b.dataset.g;
@@ -1188,15 +1312,19 @@ $('keyList').onclick = async e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
   const k = S.vault.keys[+b.dataset.del];
   if (!confirm('«' + k.label + '» entfernen? Dieser YubiKey kann den Tresor danach nicht mehr öffnen.')) return;
-  S.vault.keys.splice(+b.dataset.del, 1); renderKeys(); updateYkBanner(); await save(); toast('YubiKey entfernt');
+  S.vault.keys.splice(+b.dataset.del, 1); renderKeys(); updateYkBanner(); await save('YubiKey entfernt: «' + k.label + '»'); toast('YubiKey entfernt');
 };
 function openSettings(){
   showInstall(); gEdit = null; renderGroupAdmin(); renderKeys(); idleText(); $('ver').textContent = VERSION;
+  $('devName').value = devName; $('devName').placeholder = 'z. B. «Mini-PC Büro» (jetzt: ' + devGuess() + ')';
+  const ch = (S.changes || []).slice(-10).reverse();
+  $('chList').innerHTML = ch.length ? ch.map(c => `<div class="chItem">${esc(fmtDate(c.t))} · <strong>${esc(c.dev)}</strong><br>${esc(c.what)}</div>`).join('') : 'Noch keine Änderungen aufgezeichnet (ab Version 2.11).';
   ['msgAddYk','msgChPw','errReauth'].forEach(id => msg(id,'')); $('reauthBox').classList.add('hidden');
   $('fAddYk').reset(); $('fChPw').reset();
   $('dlgSet').showModal();
 }
 $('btnSettings').onclick = openSettings;
+$('fDev').onsubmit = async e => { e.preventDefault(); devName = $('devName').value.trim(); await kvSet('device', devName); toast('Gerätename gespeichert'); };
 $('btnYkBanner').onclick = openSettings;
 $('btnSetClose').onclick = () => $('dlgSet').close();
 
@@ -1227,7 +1355,7 @@ $('fAddYk').onsubmit = e => {
   const label = $('ykLabel').value.trim(); if (!label) return;
   const btn = e.submitter || $('fAddYk').querySelector('[type=submit]');
   needRaw(() => busy(btn, 'YubiKey jetzt berühren …', async () => {
-    try { await addYubiKey(label); await save(); rememberYk(true); renderKeys(); updateYkBanner(); $('fAddYk').reset(); msg('msgAddYk', '✓ «' + label + '» ist eingerichtet. Ab jetzt können Sie mit diesem YubiKey entsperren.', 'ok'); }
+    try { await addYubiKey(label); await save('YubiKey hinzugefügt: «' + label + '»'); rememberYk(true); renderKeys(); updateYkBanner(); $('fAddYk').reset(); msg('msgAddYk', '✓ «' + label + '» ist eingerichtet. Ab jetzt können Sie mit diesem YubiKey entsperren.', 'ok'); }
     catch(x){ msg('msgAddYk', ykError(x)); }
   }));
 };
@@ -1239,7 +1367,7 @@ $('fChPw').onsubmit = e => {
   needRaw(async () => {
     const i = S.vault.keys.findIndex(x => x.type === 'pw');
     S.vault.keys[i] = await pwKeyEntry(p1, S.dekRaw);
-    await save(); $('fChPw').reset(); msg('msgChPw','✓ Hauptpasswort geändert. Bitte den Zettel zu Hause ersetzen.','ok');
+    await save('Hauptpasswort geändert'); $('fChPw').reset(); msg('msgChPw','✓ Hauptpasswort geändert. Bitte den Zettel zu Hause ersetzen.','ok');
   });
 };
 
@@ -1285,7 +1413,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:'){
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !S.dek && !/[?&]geteilt=1/.test(location.search)) location.reload(); });
 }
 
-initStart().then(takeShared);
+loadDev(); initStart().then(takeShared);
 </script>
 </body>
 </html>

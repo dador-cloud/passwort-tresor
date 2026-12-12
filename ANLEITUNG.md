@@ -1,5 +1,5 @@
 PASSWORT-TRESOR – ANLEITUNG
-Version 2.10  ·  Stand 10.12.2026, 23:25 Uhr
+Version 2.11  ·  Stand 12.12.2026, 09:24 Uhr
 ======================================================================
 
 
@@ -250,7 +250,7 @@ Danach:
    OneDrive-App an «Tresor» teilen).
 
    Ganz unten in der App steht die Versionsnummer.
-   Aktuell ist «Version 2.10».
+   Aktuell ist «Version 2.11».
 
    Unter dem Dateinamen steht «Stand …». So sehen Sie, wie
    aktuell die Kopie auf dem Handy ist.
@@ -260,7 +260,90 @@ TIPP: Nicht die Datei «Passwort-Tresor.html» wählen.
 
 
 
-11. WICHTIG ZUM SCHLUSS
+11. FINGERABDRUCK AUF DEM HANDY
+----------------------------------------------------------------------
+
+Einrichten (einmal):
+
+1. Den Tresor auf dem Handy mit YubiKey oder Hauptpasswort
+   entsperren.
+
+2. Oben erscheint «Nächstes Mal einfach mit dem Fingerabdruck
+   entsperren?». Auf «Fingerabdruck einrichten» tippen.
+
+3. Den Finger auflegen.
+
+Ab dann: Auf «Mit Fingerabdruck entsperren» tippen und den
+Finger auflegen.
+
+Weitere Finger fügen Sie in den Einstellungen des Handys hinzu
+(«Sicherheit» → «Fingerabdruck»). Jeder dort gespeicherte Finger
+öffnet auch den Tresor.
+
+WICHTIG: Statt des Fingers geht auch die Handy-PIN.
+         Darum eine gute PIN verwenden, nicht «1234».
+
+Ausschalten: Im Tresor oben im blauen Kasten auf
+«Fingerabdruck ausschalten» tippen.
+
+TIPP: Der Fingerabdruck wird nur auf dem Handy gespeichert,
+      nicht in der Tresor-Datei. Am PC ändert sich nichts.
+
+
+
+12. WER HAT DEN TRESOR GEÖFFNET?
+----------------------------------------------------------------------
+
+Wo ist meine Tresor-Datei?
+
+   Auf der Startseite steht, mit welchem Ordner und welcher
+   Datei die App verbunden ist, und wann die Datei zuletzt
+   geändert wurde.
+
+   Den ganzen Pfad (z. B. C:\Benutzer\...\OneDrive\...) zeigt
+   der Browser aus Sicherheitsgründen nicht an, nur den Ordner.
+
+
+Nach dem Entsperren:
+
+   Die App zeigt, wann der Tresor auf diesem Gerät zuletzt
+   entsperrt wurde.
+
+   Hat seither jemand ein falsches Hauptpasswort oder einen
+   fremden YubiKey versucht, erscheint eine gelbe Warnung mit
+   Anzahl und Uhrzeit.
+
+WICHTIG: Waren Sie das nicht? Dann sofort das Hauptpasswort
+         ändern (Einstellungen → «Hauptpasswort ändern»).
+
+
+Letzte Änderungen:
+
+1. Am PC: Einstellungen (Zahnrad oben rechts).
+
+2. Unter «Name dieses Geräts» einen Namen eingeben,
+   z. B. «Mini-PC Büro», und «Speichern» klicken.
+   Das auf jedem PC einmal machen.
+
+3. Unter «Letzte Änderungen» sehen Sie die letzten 10
+   Änderungen mit Datum, Uhrzeit und Gerät.
+
+TIPP: Die Liste ist in der Tresor-Datei verschlüsselt.
+      Nur wer den Tresor öffnen kann, sieht sie.
+
+
+Bei OneDrive selbst:
+
+   Auf onedrive.live.com Rechtsklick auf die Datei →
+   «Versionsverlauf» zeigt alle gespeicherten Versionen.
+
+   Unter account.microsoft.com → «Sicherheit» →
+   «Anmeldeaktivität» sehen Sie, wann und wo sich jemand bei
+   Ihrem Microsoft-Konto angemeldet hat.
+
+
+
+13. WICHTIG ZUM SCHLUSS
 ----------------------------------------------------------------------
 
    Den Ersatz-YubiKey zu Hause sicher aufbewahren,
